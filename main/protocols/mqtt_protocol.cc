@@ -283,7 +283,7 @@ bool MqttProtocol::OpenAudioChannel() {
         }
     }
 
-        bool hello_ok = false;
+            bool hello_ok = false;
     for (int attempt = 0; attempt < 2 && !hello_ok; attempt++) {
         if (attempt > 0) {
             ESP_LOGW(TAG, "Hello failed, restarting MQTT client and retrying");
@@ -293,31 +293,13 @@ bool MqttProtocol::OpenAudioChannel() {
         }
         error_occurred_ = false;
         session_id_ = "";
-        uint64_t generation;
-        std::shared_ptr<Udp> previous_udp;
-        {
-            std::lock_guard<std::mutex> lock(channel_mutex_);
-            generation = ++channel_generation_;
-            probe_channel_.reset();
-            previous_udp = std::move(udp_);
-        }
-        previous_udp.reset();
-        if (probe_timer_ != nullptr) {
-            esp_timer_stop(probe_timer_);
-        }
-        hello_valid_ = false;
-        awaiting_hello_ = true;
         xEventGroupClearBits(event_group_handle_, MQTT_PROTOCOL_SERVER_HELLO_EVENT);
-
         auto message = GetHelloMessage();
         if (!SendText(message)) {
-            awaiting_hello_ = false;
             continue;
         }
-
         EventBits_t bits = xEventGroupWaitBits(event_group_handle_, MQTT_PROTOCOL_SERVER_HELLO_EVENT,
                                                pdTRUE, pdFALSE, pdMS_TO_TICKS(3000));
-        awaiting_hello_ = false;
         hello_ok = (bits & MQTT_PROTOCOL_SERVER_HELLO_EVENT) != 0;
     }
     if (!hello_ok) {
