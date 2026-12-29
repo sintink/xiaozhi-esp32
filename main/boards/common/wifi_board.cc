@@ -283,10 +283,10 @@ void WifiBoard::SetPowerSaveLevel(PowerSaveLevel level) {
     WifiPowerSaveLevel wifi_level;
     switch (level) {
         case PowerSaveLevel::LOW_POWER:
-            wifi_level = WifiPowerSaveLevel::BALANCED;
+            wifi_level = WifiPowerSaveLevel::PERFORMANCE;
             break;
         case PowerSaveLevel::BALANCED:
-            wifi_level = WifiPowerSaveLevel::BALANCED;
+            wifi_level = WifiPowerSaveLevel::PERFORMANCE;
             break;
         case PowerSaveLevel::PERFORMANCE:
         default:
